@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetGuard — ONGs & Vaquinhas</title>
+  <script>
+    (function(){
+      var t='dark';try{t=localStorage.getItem('pg_theme')||'dark';}catch(e){}
+      document.documentElement.setAttribute('data-theme',t);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Estilos específicos da página ONGs ── */
+    .ongs-hero {
+      padding: 160px 6vw 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .ongs-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(232,39,42,.07) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .ongs-hero .card-tag { margin-bottom: 20px; display: inline-block; }
+    .ongs-hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: 1.0;
+      margin-bottom: 20px;
+    }
+    .ongs-hero p {
+      max-width: 560px;
+      margin: 0 auto 40px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    /* ── Seção ONGs ── */
+    .secao-ongs {
+      padding: 80px 6vw;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+    .secao-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .secao-header p {
+      color: var(--text-muted);
+      font-size: .95rem;
+      max-width: 400px;
+    }
+
+    .ongs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .ong-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ong-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--red);
+      box-shadow: 0 12px 40px rgba(232,39,42,.1);
+    }
+    .ong-card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ong-avatar {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+    .ong-avatar.blue { background: var(--azure); }
+    .ong-avatar.green { background: #2a9d5c; }
+    .ong-avatar.orange { background: #d97706; }
+    .ong-avatar.purple { background: #7c3aed; }
+
+    .ong-nome { font-size: 1.05rem; font-weight: 700; }
+    .ong-cidade {
+      font-size: .78rem;
+      color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+      letter-spacing: .5px;
+    }
+    .ong-desc { font-size: .875rem; color: var(--text-muted); line-height: 1.65; flex: 1; }
+    .ong-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ong-tag {
+      font-size: .72rem;
+      font-family: 'Space Mono', monospace;
+      padding: 3px 10px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      letter-spacing: .3px;
+    }
+    .ong-tag.red { border-color: var(--red); color: var(--red); }
+    .ong-tag.blue { border-color: var(--azure); color: var(--azure); }
+    .ong-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--red);
+      text-decoration: none;
+      transition: gap .2s;
+      margin-top: 4px;
+    }
+    .ong-link:hover { gap: 10px; }
+
+    /* ── Vaquinhas ── */
+    .secao-vaquinhas {
+      padding: 80px 6vw;
+    }
+    .vaquinhas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .vaquinha-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform .25s, border-color .25s;
+    }
+    .vaquinha-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--azure);
+    }
+    .vaquinha-thumb {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+    }
+    .vaquinha-body { padding: 24px 24px 28px; }
+    .vaquinha-ong {
+      font-size: .72rem;
+      font-family: 'Space Mono', monospace;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .vaquinha-titulo { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .vaquinha-desc { font-size: .85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+    .progress-wrap { margin-bottom: 16px; }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-family: 'Space Mono', monospace;
+    }
+    .progress-bar {
+      height: 6px;
+      background: var(--bg3);
+      border-radius: 50px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, var(--red), var(--azure));
+      transition: width .6s ease;
+    }
+    .vaquinha-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .meta-urgente {
+      font-size: .72rem;
+      font-family: 'Space Mono', monospace;
+      color: var(--red);
+      letter-spacing: .5px;
+    }
+
+    /* ── Seção Contato / Seja Parceiro ── */
+    .secao-parceiro {
+      padding: 100px 6vw;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+    .parceiro-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+    .parceiro-text .section-title { margin-bottom: 20px; }
+    .parceiro-text p {
+      color: var(--text-muted);
+      line-height: 1.75;
+      margin-bottom: 14px;
+      font-size: .95rem;
+    }
+    .parceiro-text ul {
+      list-style: none;
+      margin: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .parceiro-text ul li {
+      font-size: .9rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .parceiro-text ul li::before {
+      content: '◆';
+      color: var(--red);
+      font-size: .6rem;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .contato-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+    }
+    .contato-box h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .contato-box .form-sub {
+      font-size: .875rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .contato-form .field { margin-bottom: 16px; }
+    .contato-form .field label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .contato-form .field input,
+    .contato-form .field select,
+    .contato-form .field textarea {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+      resize: vertical;
+    }
+    .contato-form .field input:focus,
+    .contato-form .field select:focus,
+    .contato-form .field textarea:focus { border-color: var(--red); }
+    .contato-form .field select option { background: var(--bg2); }
+    .contato-enviado {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+    .contato-enviado .big-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .contato-enviado p { color: var(--text-muted); font-size: .9rem; }
+
+    /* Responsividade */
+    @media (max-width: 760px) {
+      .parceiro-inner { grid-template-columns: 1fr; gap: 40px; }
+      .secao-header { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 600px) {
+      .ongs-hero { padding-top: 130px; }
+      .vaquinha-thumb { height: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════ TOPBAR ══════════════ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <nav class="topbar__nav">
+        <a href="ongs.html" class="nav-btn" style="color:var(--text);">ONGs</a>
+        <a href="#parceiro" class="nav-btn">Contato</a>
+      </nav>
+      <a href="index.html" class="topbar__logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="19" stroke="var(--red)" stroke-width="2"/>
+          <path d="M12 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="15" cy="17" r="2" fill="var(--red)"/>
+          <circle cx="25" cy="17" r="2" fill="var(--red)"/>
+          <path d="M20 28v-4M17 27l3-3 3 3" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">PET<span class="logo-accent">GUARD</span></span>
+      </a>
+      <div class="topbar__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+          <span class="theme-icon sun">☀</span>
+          <span class="theme-icon moon">☾</span>
+        </button>
+        <a href="login.html" class="nav-btn nav-btn--primary">Entrar</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════ HERO ══════════════ -->
+  <section class="ongs-hero">
+    <span class="card-tag">Rede de Proteção Animal</span>
+    <h1>ONGs & <em>Vaquinhas</em><br/>que fazem diferença.</h1>
+    <p>Conheça as organizações parceiras do PetGuard e as campanhas de arrecadação ativas. Apoie, compartilhe e ajude a mudar a vida de animais em situação de risco.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a href="#ongs" class="btn-primary">Ver ONGs parceiras</a>
+      <a href="#vaquinhas" class="btn-ghost">Ver vaquinhas ↓</a>
+    </div>
+  </section>
+
+  <!-- ══════════════ ONGs PARCEIRAS ══════════════ -->
+  <section class="secao-ongs" id="ongs">
+    <div class="secao-header">
+      <div>
+        <h2 class="section-title">ONGs<br/>Parceiras</h2>
+        <p>Organizações verificadas e atuantes na proteção e resgate de animais em todo o Brasil.</p>
+      </div>
+      <a href="#parceiro" class="btn-outline">Quero cadastrar minha ONG →</a>
+    </div>
+
+    <div class="ongs-grid">
+
+      <div class="ong-card">
+        <div class="ong-card-top">
+          <div class="ong-avatar">🐕</div>
+          <div>
+            <div class="ong-nome">Patinhas Unidas SP</div>
+            <div class="ong-cidade">São Paulo, SP</div>
+          </div>
+        </div>
+        <p class="ong-desc">Resgata e reabilita cães e gatos em situação de rua na Grande São Paulo. Mais de 800 animais adotados desde 2018.</p>
+        <div class="ong-tags">
+          <span class="ong-tag red">Resgate</span>
+          <span class="ong-tag">Adoção</span>
+          <span class="ong-tag">Castração</span>
+        </div>
+        <a href="mailto:patinhasunidas@email.com" class="ong-link">Entrar em contato →</a>
+      </div>
+
+      <div class="ong-card">
+        <div class="ong-card-top">
+          <div class="ong-avatar blue">🐈</div>
+          <div>
+            <div class="ong-nome">Refúgio Felino RJ</div>
+            <div class="ong-cidade">Rio de Janeiro, RJ</div>
+          </div>
+        </div>
+        <p class="ong-desc">Especializada em gatos abandonados, vítimas de maus-tratos e feridos. Possui clínica veterinária própria e programa de lar temporário.</p>
+        <div class="ong-tags">
+          <span class="ong-tag blue">Veterinário</span>
+          <span class="ong-tag">Lar Temporário</span>
+          <span class="ong-tag red">Maus-tratos</span>
+        </div>
+        <a href="mailto:refugiofelino@email.com" class="ong-link">Entrar em contato →</a>
+      </div>
+
+      <div class="ong-card">
+        <div class="ong-card-top">
+          <div class="ong-avatar green">🌿</div>
+          <div>
+            <div class="ong-nome">Fauna Livre MG</div>
+            <div class="ong-cidade">Belo Horizonte, MG</div>
+          </div>
+        </div>
+        <p class="ong-desc">Atua no resgate de animais silvestres vítimas de tráfico e destruição de habitat. Parceria com IBAMA e órgãos estaduais de fiscalização.</p>
+        <div class="ong-tags">
+          <span class="ong-tag">Fauna Silvestre</span>
+          <span class="ong-tag red">Tráfico</span>
+          <span class="ong-tag">IBAMA</span>
+        </div>
+        <a href="mailto:faunalivre@email.com" class="ong-link">Entrar em contato →</a>
+      </div>
+
+      <div class="ong-card">
+        <div class="ong-card-top">
+          <div class="ong-avatar orange">🐎</div>
+          <div>
+            <div class="ong-nome">Equídeos do Nordeste</div>
+            <div class="ong-cidade">Fortaleza, CE</div>
+          </div>
+        </div>
+        <p class="ong-desc">Resgata cavalos, jumentos e burros em condições de crueldade e abandono. Trabalha com equoterapia e reinserção dos animais resgatados.</p>
+        <div class="ong-tags">
+          <span class="ong-tag">Equinos</span>
+          <span class="ong-tag red">Resgate</span>
+          <span class="ong-tag">Terapia</span>
+        </div>
+        <a href="mailto:equideosnordeste@email.com" class="ong-link">Entrar em contato →</a>
+      </div>
+
+      <div class="ong-card">
+        <div class="ong-card-top">
+          <div class="ong-avatar purple">🐾</div>
+          <div>
+            <div class="ong-nome">Lar de Todos Sul</div>
+            <div class="ong-cidade">Porto Alegre, RS</div>
+          </div>
+        </div>
+        <p class="ong-desc">Abrigo com capacidade para 200 animais, focado em idosos e portadores de necessidades especiais que dificilmente são adotados.</p>
+        <div class="ong-tags">
+          <span class="ong-tag">Abrigo</span>
+          <span class="ong-tag">Idosos</span>
+          <span class="ong-tag blue">Especiais</span>
+        </div>
+        <a href="mailto:lartodos@email.com" class="ong-link">Entrar em contato →</a>
+      </div>
+
+      <div class="ong-card">
+        <div class="ong-card-top">
+          <div class="ong-avatar" style="background:#0e7490;">🦜</div>
+          <div>
+            <div class="ong-nome">Asas Livres Brasil</div>
+            <div class="ong-cidade">Manaus, AM</div>
+          </div>
+        </div>
+        <p class="ong-desc">Combate o tráfico e a criação ilegal de aves silvestres na Amazônia. Repatria espécies apreendidas e atua em educação ambiental nas comunidades.</p>
+        <div class="ong-tags">
+          <span class="ong-tag">Aves Silvestres</span>
+          <span class="ong-tag red">Tráfico</span>
+          <span class="ong-tag">Amazônia</span>
+        </div>
+        <a href="mailto:asaslivres@email.com" class="ong-link">Entrar em contato →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════ VAQUINHAS ══════════════ -->
+  <section class="secao-vaquinhas" id="vaquinhas">
+    <div class="secao-header">
+      <div>
+        <h2 class="section-title">Vaquinhas<br/>ativas</h2>
+        <p>Campanhas de arrecadação verificadas pelo PetGuard. Cada contribuição vai direto para o animal.</p>
+      </div>
+      <a href="#parceiro" class="btn-outline">Quero divulgar minha vaquinha →</a>
+    </div>
+
+    <div class="vaquinhas-grid">
+
+      <div class="vaquinha-card">
+        <div class="vaquinha-thumb">🐕‍🦺</div>
+        <div class="vaquinha-body">
+          <div class="vaquinha-ong">Patinhas Unidas SP</div>
+          <div class="vaquinha-titulo">Cirurgia urgente para a Mel</div>
+          <div class="vaquinha-desc">A Mel foi resgatada com fratura exposta após ser atropelada. Precisa de cirurgia ortopédica para voltar a andar.</div>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span>R$ 2.850 arrecadados</span>
+              <span>68%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div>
+          </div>
+          <div class="vaquinha-meta">
+            <span class="meta-urgente">⚠ URGENTE</span>
+            <a href="#parceiro" class="btn-outline" style="padding:7px 18px;font-size:.8rem;">Apoiar →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vaquinha-card">
+        <div class="vaquinha-thumb">🐈</div>
+        <div class="vaquinha-body">
+          <div class="vaquinha-ong">Refúgio Felino RJ</div>
+          <div class="vaquinha-titulo">Reforma do abrigo — 80 gatos</div>
+          <div class="vaquinha-desc">O telhado do abrigo cedeu com as chuvas. 80 gatos precisam de um espaço seguro. Toda ajuda é bem-vinda.</div>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span>R$ 7.100 arrecadados</span>
+              <span>47%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:47%"></div></div>
+          </div>
+          <div class="vaquinha-meta">
+            <span class="meta-urgente" style="color:var(--azure);">▶ EM ANDAMENTO</span>
+            <a href="#parceiro" class="btn-outline" style="padding:7px 18px;font-size:.8rem;">Apoiar →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="vaquinha-card">
+        <div class="vaquinha-thumb">🐎</div>
+        <div class="vaquinha-body">
+          <div class="vaquinha-ong">Equídeos do Nordeste</div>
+          <div class="vaquinha-titulo">Alimentação de 12 cavalos resgatados</div>
+          <div class="vaquinha-desc">Resgatamos 12 cavalos de uma situação de abandono grave. Precisamos de ração e feno para os próximos 3 meses.</div>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span>R$ 3.200 arrecadados</span>
+              <span>82%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div>
+          </div>
+          <div class="vaquinha-meta">
+            <span class="meta-urgente" style="color:#2a9d5c;">✓ QUASE LÁ</span>
+            <a href="#parceiro" class="btn-outline" style="padding:7px 18px;font-size:.8rem;">Apoiar →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════ SEJA PARCEIRO ══════════════ -->
+  <section class="secao-parceiro" id="parceiro">
+    <div class="parceiro-inner">
+      <div class="parceiro-text">
+        <h2 class="section-title">Sua ONG ou<br/>vaquinha aqui.</h2>
+        <p>O PetGuard oferece visibilidade gratuita para organizações e campanhas comprometidas com a proteção animal.</p>
+        <p>Para ser listado, basta preencher o formulário ao lado. Nossa equipe valida as informações e entra em contato em até 5 dias úteis.</p>
+        <ul>
+          <li>Cadastro 100% gratuito e sem taxas</li>
+          <li>Visibilidade para toda a base de usuários do PetGuard</li>
+          <li>Vaquinhas com barra de progresso atualizada</li>
+          <li>Link direto para sua página ou chave Pix</li>
+          <li>Selo de verificação PetGuard</li>
+        </ul>
+      </div>
+
+      <div class="contato-box">
+        <h3>Enviar solicitação</h3>
+        <p class="form-sub">Preencha e entraremos em contato.</p>
+        <div class="contato-form" id="contatoForm">
+          <div class="field">
+            <label>Nome da ONG ou campanha</label>
+            <input type="text" id="cf-nome" placeholder="Ex: Patinhas Unidas" />
+          </div>
+          <div class="field">
+            <label>Tipo</label>
+            <select id="cf-tipo">
+              <option value="">Selecione...</option>
+              <option value="ong">ONG / Associação</option>
+              <option value="vaquinha">Vaquinha / Arrecadação</option>
+              <option value="abrigo">Abrigo / Lar temporário</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cidade e Estado</label>
+            <input type="text" id="cf-cidade" placeholder="Ex: São Paulo, SP" />
+          </div>
+          <div class="field">
+            <label>E-mail de contato</label>
+            <input type="email" id="cf-email" placeholder="contato@suaong.org" />
+          </div>
+          <div class="field">
+            <label>Descrição (máx. 300 caracteres)</label>
+            <textarea id="cf-desc" rows="3" maxlength="300" placeholder="Conte sobre o trabalho da sua organização ou o objetivo da vaquinha..."></textarea>
+          </div>
+          <p class="form-error" id="cf-erro" style="min-height:18px;color:var(--red);font-size:.8rem;margin-bottom:8px;"></p>
+          <button class="btn-primary full" onclick="enviarContato()">Enviar solicitação</button>
+        </div>
+        <div class="contato-enviado" id="contatoEnviado">
+          <div class="big-icon">🐾</div>
+          <h3 style="margin-bottom:8px;">Recebemos!</h3>
+          <p>Sua solicitação foi enviada. Nossa equipe validará os dados e retornará em até 5 dias úteis pelo e-mail informado.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ RODAPÉ ══════════════ -->
+  <footer class="rodape">
+    <div class="rodape__inner">
+      <div class="rodape__brand">
+        <span class="logo-text" style="display:block;margin-bottom:12px;">PET<span class="logo-accent">GUARD</span></span>
+        <p>Plataforma de denúncias de maus-tratos a animais.</p>
+      </div>
+      <div class="rodape__links">
+        <h4>Navegação</h4>
+        <a href="index.html">Início</a>
+        <a href="#ongs">ONGs Parceiras</a>
+        <a href="#vaquinhas">Vaquinhas</a>
+        <a href="#parceiro">Seja Parceiro</a>
+      </div>
+      <div class="rodape__contato">
+        <h4>Contato</h4>
+        <p>petguard@gmail.com</p>
+      </div>
+    </div>
+    <div class="rodape__bottom">
+      <p>© PetGuard 2026 — Todos os direitos reservados.</p>
+      <p>Pela proteção daqueles que não podem se proteger</p>
+    </div>
+  </footer>
+
+  <script>
+    /* Theme toggle */
+    document.addEventListener('DOMContentLoaded', function () {
+      var t = 'dark'; try { t = localStorage.getItem('pg_theme') || 'dark'; } catch(e){}
+      document.documentElement.setAttribute('data-theme', t);
+
+      var btn = document.getElementById('themeToggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('pg_theme', next); } catch(e){}
+        });
+      }
+    });
+
+    /* Scroll topbar */
+    window.addEventListener('scroll', function () {
+      var tb = document.getElementById('topbar');
+      if (tb) tb.style.top = window.scrollY > 60 ? '8px' : '16px';
+    });
+
+    /* Formulário de contato (simulado — em prod enviar via PHP/SMTP) */
+    function enviarContato() {
+      var nome   = document.getElementById('cf-nome').value.trim();
+      var tipo   = document.getElementById('cf-tipo').value;
+      var cidade = document.getElementById('cf-cidade').value.trim();
+      var email  = document.getElementById('cf-email').value.trim();
+      var desc   = document.getElementById('cf-desc').value.trim();
+      var erro   = document.getElementById('cf-erro');
+
+      if (!nome || !tipo || !cidade || !email || !desc) {
+        erro.textContent = 'Por favor, preencha todos os campos.'; return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        erro.textContent = 'E-mail inválido.'; return;
+      }
+      erro.textContent = '';
+      document.getElementById('contatoForm').style.display = 'none';
+      document.getElementById('contatoEnviado').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
