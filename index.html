@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetGuard — Proteção Animal</title>
+  <script>(function(){var t='dark';try{t=localStorage.getItem('pg_theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <nav class="topbar__nav">
+        <a href="ongs.html" class="nav-btn">ONGs</a>
+        <a href="#contato" class="nav-btn">Contato</a>
+      </nav>
+      <a href="index.html" class="topbar__logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="19" stroke="var(--red)" stroke-width="2"/>
+          <path d="M12 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="15" cy="17" r="2" fill="var(--red)"/>
+          <circle cx="25" cy="17" r="2" fill="var(--red)"/>
+          <path d="M20 28v-4M17 27l3-3 3 3" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">PET<span class="logo-accent">GUARD</span></span>
+      </a>
+      <div class="topbar__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+          <span class="theme-icon sun">☀</span>
+          <span class="theme-icon moon">☾</span>
+        </button>
+        <!-- Alterado por JS dependendo do estado de login -->
+        <a href="login.html" class="nav-btn nav-btn--primary" id="botaoLogin">Entrar</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero" id="inicio">
+    <div class="hero__card">
+      <span class="card-tag">Plataforma de Denúncia Animal</span>
+      <h1 class="card-title">Viu maus-<br/>tratos?<br/><em>Denuncie.</em></h1>
+      <p class="card-desc">
+        Viu um animal sendo maltratado? <strong>Denuncie agora.</strong>
+        O PetGuard conecta cidadãos às autoridades competentes para que nenhum caso fique impune.
+      </p>
+      <div class="card-actions">
+        <button class="btn-primary" id="btnDenuncia" onclick="irParaDenuncia()">Fazer Denúncia</button>
+        <a href="#tutorial" class="btn-ghost">Como funciona ↓</a>
+      </div>
+    </div>
+    <div class="hero__visual" aria-hidden="true">
+      <div class="visual-ring ring-1"></div>
+      <div class="visual-ring ring-2"></div>
+      <div class="visual-ring ring-3"></div>
+      <svg class="paw-big" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="100" cy="125" rx="42" ry="38" fill="var(--red)" opacity=".15"/>
+        <ellipse cx="100" cy="125" rx="42" ry="38" stroke="var(--red)" stroke-width="2"/>
+        <ellipse cx="58"  cy="85"  rx="16" ry="20" fill="var(--red)" opacity=".15"/>
+        <ellipse cx="58"  cy="85"  rx="16" ry="20" stroke="var(--red)" stroke-width="2"/>
+        <ellipse cx="84"  cy="72"  rx="16" ry="20" fill="var(--red)" opacity=".15"/>
+        <ellipse cx="84"  cy="72"  rx="16" ry="20" stroke="var(--red)" stroke-width="2"/>
+        <ellipse cx="116" cy="72"  rx="16" ry="20" fill="var(--red)" opacity=".15"/>
+        <ellipse cx="116" cy="72"  rx="16" ry="20" stroke="var(--red)" stroke-width="2"/>
+        <ellipse cx="142" cy="85"  rx="16" ry="20" fill="var(--red)" opacity=".15"/>
+        <ellipse cx="142" cy="85"  rx="16" ry="20" stroke="var(--red)" stroke-width="2"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ══ LEIS ══ -->
+  <section class="leis" id="sobre">
+    <div class="leis__marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Lei 9.605/98 — Crime ambiental</span><span class="dot">◆</span>
+        <span>Lei 14.064/20 — Maus-tratos a cães e gatos</span><span class="dot">◆</span>
+        <span>Pena de 2 a 5 anos de reclusão</span><span class="dot">◆</span>
+        <span>Art. 225 CF — Proteção ao meio ambiente</span><span class="dot">◆</span>
+        <span>Lei 9.605/98 — Crime ambiental</span><span class="dot">◆</span>
+        <span>Lei 14.064/20 — Maus-tratos a cães e gatos</span><span class="dot">◆</span>
+        <span>Pena de 2 a 5 anos de reclusão</span><span class="dot">◆</span>
+        <span>Art. 225 CF — Proteção ao meio ambiente</span><span class="dot">◆</span>
+      </div>
+    </div>
+    <div class="leis__content">
+      <div class="leis__text">
+        <h2 class="section-title">Animais têm<br/>direitos garantidos<br/>por lei.</h2>
+        <p>No Brasil, maltratar animais é crime previsto na <strong>Lei Federal 9.605/98</strong> e agravado pela <strong>Lei 14.064/2020</strong>, com pena de até 5 anos de prisão.</p>
+        <p>A Constituição Federal, no art. 225, proíbe práticas que submetam animais à crueldade.</p>
+      </div>
+      <div class="leis__cards">
+        <div class="lei-card"><span class="lei-num">§1</span><h3>Lei 9.605/98</h3><p>Pena de 3 meses a 1 ano por abuso, maus-tratos, ferimento ou mutilação de animais.</p></div>
+        <div class="lei-card lei-card--highlight"><span class="lei-num">§2</span><h3>Lei 14.064/20</h3><p>Pena de 2 a 5 anos de reclusão quando as vítimas forem cães ou gatos — sem sursis.</p></div>
+        <div class="lei-card"><span class="lei-num">§3</span><h3>Art. 225 CF</h3><p>Proíbe práticas que submetam animais à crueldade, protegendo a fauna nacional.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TUTORIAL ══ -->
+  <section class="tutorial" id="tutorial">
+    <h2 class="section-title centered">Como funciona?</h2>
+    <p class="section-sub centered">Em dois passos simples você faz sua denúncia.</p>
+    <div class="container_tutorial">
+      <div class="tutorial-card">
+        <div class="tut-step">01</div>
+        <div class="tut-icon">🔐</div>
+        <h3>Crie sua conta</h3>
+        <p>Cadastro gratuito e rápido. Sua identidade é mantida em sigilo absoluto.</p>
+        <a href="login.html?aba=cadastrar" class="btn-outline">Criar conta →</a>
+      </div>
+      <div class="tutorial-connector" aria-hidden="true">
+        <div class="connector-line"></div>
+        <div class="connector-arrow">→</div>
+      </div>
+      <div class="tutorial-card">
+        <div class="tut-step">02</div>
+        <div class="tut-icon">📋</div>
+        <h3>Faça a denúncia</h3>
+        <p>Informe <strong>local, tipo de abuso e descrição</strong>. Nosso formulário guia você em cada etapa.</p>
+        <button class="btn-outline" onclick="irParaDenuncia()">Denunciar →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ O QUE DENUNCIAR ══ -->
+  <section class="denuncia" id="denuncias">
+    <h2 class="section-title centered">O que deve ser denunciado?</h2>
+    <p class="section-sub centered">Qualquer ato de crueldade conta — não ignore, denuncie.</p>
+    <div class="denuncia__grid">
+      <div class="denuncia-card"><div class="denuncia-icon">🩸</div><h3>Agressão física</h3><p>Chutes, espancamentos, ferimentos causados intencionalmente ou por negligência grave.</p></div>
+      <div class="denuncia-card"><div class="denuncia-icon">🍽️</div><h3>Abandono e fome</h3><p>Animal sem alimentação, água, abrigo ou cuidados veterinários mínimos necessários.</p></div>
+      <div class="denuncia-card denuncia-card--red"><div class="denuncia-icon">⛓️</div><h3>Confinamento cruel</h3><p>Animais presos em espaços inadequados, acorrentados ou em condições insalubres.</p></div>
+      <div class="denuncia-card"><div class="denuncia-icon">🔬</div><h3>Testes ilegais</h3><p>Uso de animais em experimentos não autorizados ou fora dos protocolos éticos vigentes.</p></div>
+      <div class="denuncia-card"><div class="denuncia-icon">🎪</div><h3>Exploração em shows</h3><p>Circos, rinhas, lutas ou qualquer forma de entretenimento que cause sofrimento animal.</p></div>
+      <div class="denuncia-card denuncia-card--red"><div class="denuncia-icon">🚗</div><h3>Transporte inadequado</h3><p>Animais transportados em malas, porta-malas ou amarrados de forma a causar risco de vida.</p></div>
+    </div>
+  </section>
+
+  <!-- ══ RODAPÉ ══ -->
+  <footer class="rodape" id="contato">
+    <div class="rodape__inner">
+      <div class="rodape__brand">
+        <span class="logo-text" style="display:block;margin-bottom:12px;">PET<span class="logo-accent">GUARD</span></span>
+        <p>Plataforma de denúncias de maus-tratos a animais.</p>
+      </div>
+      <div class="rodape__links">
+        <h4>Navegação</h4>
+        <a href="#inicio">Início</a>
+        <a href="ongs.html">ONGs & Vaquinhas</a>
+        <a href="#tutorial">Como funciona</a>
+        <a href="#denuncias">Denúncias</a>
+      </div>
+      <div class="rodape__contato">
+        <h4>Contato</h4>
+        <p>petguard@gmail.com</p>
+      </div>
+    </div>
+    <div class="rodape__bottom">
+      <p>© PetGuard 2026 — Todos os direitos reservados.</p>
+      <p>Pela proteção daqueles que não podem se proteger</p>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════
+       MODAL DE CONTA (aparece quando logado)
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="contaOverlay" onclick="fecharConta()">
+    <div class="modal conta-modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="fecharConta()">✕</button>
+
+      <!-- Cabeçalho do perfil -->
+      <div class="conta-header">
+        <div class="conta-avatar" id="contaAvatar">?</div>
+        <div class="conta-info">
+          <h2 id="contaNome">—</h2>
+          <p id="contaEmail" class="form-sub" style="margin:0;">—</p>
+          <span class="conta-badge">Conta verificada ✓</span>
+        </div>
+      </div>
+
+      <!-- Abas internas -->
+      <div class="modal-tabs" style="margin-top:20px;">
+        <button class="tab-btn active" onclick="contaAba('dados')">Meus dados</button>
+        <button class="tab-btn" onclick="contaAba('senha')">Senha</button>
+        <button class="tab-btn" onclick="contaAba('historico')">Denúncias</button>
+      </div>
+
+      <!-- Aba: Meus dados -->
+      <div class="tab-content active" id="contaDados">
+        <div class="field" style="margin-top:4px;">
+          <label>Nome completo</label>
+          <input type="text" id="editNome" placeholder="Seu nome" />
+        </div>
+        <div class="field">
+          <label>E-mail (não editável)</label>
+          <input type="email" id="editEmail" disabled style="opacity:.5;cursor:not-allowed;" />
+        </div>
+        <p class="form-error" id="erroEditDados"></p>
+        <button class="btn-primary full" onclick="salvarDados()">Salvar alterações</button>
+      </div>
+
+      <!-- Aba: Senha -->
+      <div class="tab-content" id="contaSenha">
+        <div class="field" style="margin-top:4px;">
+          <label>Senha atual</label>
+          <input type="password" id="senhaAtual" placeholder="••••••" />
+          <button class="toggle-pw" type="button" onclick="togglePwGen('senhaAtual',this)">👁</button>
+        </div>
+        <div class="field">
+          <label>Nova senha</label>
+          <input type="password" id="senhaNova" placeholder="Mínimo 6 caracteres" />
+          <button class="toggle-pw" type="button" onclick="togglePwGen('senhaNova',this)">👁</button>
+        </div>
+        <div class="field">
+          <label>Confirmar nova senha</label>
+          <input type="password" id="senhaConfirm" placeholder="Repita a nova senha" />
+        </div>
+        <p class="form-error" id="erroSenha"></p>
+        <button class="btn-primary full" onclick="trocarSenha()">Atualizar senha</button>
+      </div>
+
+      <!-- Aba: Histórico -->
+      <div class="tab-content" id="contaHistorico">
+        <div id="listaDenuncias" style="margin-top:4px;max-height:320px;overflow-y:auto;"></div>
+      </div>
+
+      <button class="btn-outline full danger" style="margin-top:20px;" onclick="sair()">Sair da conta</button>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

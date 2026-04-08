@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetGuard — Fazer Denúncia</title>
+  <script>(function(){var t='dark';try{t=localStorage.getItem('pg_theme')||'dark';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Layout da página ─────────────────────── */
+    .den-page { min-height:100vh; padding:100px 6vw 80px; max-width:860px; margin:0 auto; }
+
+    /* ─── Stepper ─────────────────────────────── */
+    .stepper {
+      display:flex; align-items:center; justify-content:center;
+      gap:0; margin-bottom:52px; flex-wrap:wrap; row-gap:12px;
+    }
+    .step-item {
+      display:flex; flex-direction:column; align-items:center; gap:6px;
+      flex-shrink:0; cursor:default;
+    }
+    .step-circle {
+      width:36px; height:36px; border-radius:50%;
+      border:2px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Space Mono',monospace; font-size:.75rem; font-weight:700;
+      color:var(--text-muted); background:var(--bg2);
+      transition:all .3s;
+    }
+    .step-label { font-size:.7rem; color:var(--text-dim); letter-spacing:.5px; white-space:nowrap; }
+    .step-item.active .step-circle { border-color:var(--red); color:var(--red); background:rgba(232,39,42,.08); }
+    .step-item.done   .step-circle { border-color:var(--red); background:var(--red); color:#fff; }
+    .step-item.done   .step-label,
+    .step-item.active .step-label  { color:var(--text-muted); }
+    .step-connector { width:40px; height:2px; background:var(--border); flex-shrink:0; margin:0 4px; margin-bottom:22px; transition:background .3s; }
+    .step-connector.done { background:var(--red); }
+
+    /* ─── Painel de etapa ─────────────────────── */
+    .step-panel { display:none; animation:fadeIn .3s; }
+    .step-panel.active { display:block; }
+    .step-heading { margin-bottom:8px; }
+    .step-heading h2 { font-family:'Bebas Neue',sans-serif; font-size:clamp(1.8rem,3vw,2.8rem); line-height:1.1; }
+    .step-heading p { color:var(--text-muted); font-size:.95rem; margin-top:6px; }
+
+    /* ─── Grid de opções (tipo de abuso / animal) ── */
+    .opcoes-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+      gap:12px; margin-top:28px;
+    }
+    .opcao-card {
+      border:1px solid var(--border); border-radius:14px;
+      padding:18px 16px; cursor:pointer;
+      background:var(--bg2); transition:all .2s;
+      display:flex; flex-direction:column; gap:8px; user-select:none;
+    }
+    .opcao-card:hover { border-color:var(--red); background:rgba(232,39,42,.04); }
+    .opcao-card.selecionado {
+      border-color:var(--red); background:rgba(232,39,42,.08);
+      box-shadow:0 0 0 3px rgba(232,39,42,.18);
+    }
+    .opcao-icon { font-size:1.6rem; line-height:1; }
+    .opcao-titulo { font-size:.9rem; font-weight:700; }
+    .opcao-desc { font-size:.78rem; color:var(--text-muted); line-height:1.4; }
+
+    /* ─── Checkboxes estilizados ─────────────── */
+    .check-group { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+    .check-item { display:flex; align-items:center; gap:12px; cursor:pointer; }
+    .check-item input[type=checkbox],
+    .check-item input[type=radio]  { display:none; }
+    .check-box {
+      width:20px; height:20px; border-radius:6px;
+      border:2px solid var(--border); background:var(--bg2);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; transition:all .2s; font-size:.7rem; color:#fff;
+    }
+    .check-radio { border-radius:50%; }
+    .check-item input:checked + .check-box { background:var(--red); border-color:var(--red); }
+    .check-item input:checked + .check-box::after { content:'✓'; }
+    .check-item input[type=radio]:checked + .check-box::after { content:''; width:8px; height:8px; background:#fff; border-radius:50%; display:block; }
+    .check-label { font-size:.9rem; color:var(--text); }
+    .check-sub   { font-size:.78rem; color:var(--text-muted); display:block; margin-top:1px; }
+
+    /* ─── Grid de condições ─────────────────── */
+    .cond-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+    @media(max-width:500px){ .cond-grid { grid-template-columns:1fr; } }
+
+    /* ─── Campos de formulário ──────────────── */
+    .campos-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:24px; }
+    .campos-grid .full { grid-column:1/-1; }
+    @media(max-width:600px){ .campos-grid { grid-template-columns:1fr; } }
+    .den-field { display:flex; flex-direction:column; gap:6px; }
+    .den-field label { font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); }
+    .den-field input,
+    .den-field select,
+    .den-field textarea {
+      background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+      padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:.9rem;
+      color:var(--text); outline:none; transition:border-color .2s; resize:vertical;
+      width:100%;
+    }
+    .den-field input:focus,
+    .den-field select:focus,
+    .den-field textarea:focus { border-color:var(--red); }
+    .den-field select option { background:var(--bg2); }
+
+    /* ─── Radio local tipo ─────────────────── */
+    .radio-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin-top:20px; }
+    .radio-card {
+      border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+      cursor:pointer; background:var(--bg2); display:flex; align-items:center; gap:10px;
+      transition:all .2s; user-select:none;
+    }
+    .radio-card:hover { border-color:var(--azure); }
+    .radio-card.selecionado { border-color:var(--azure); background:rgba(46,156,219,.08); }
+    .radio-card .rc-icon { font-size:1.4rem; flex-shrink:0; }
+    .radio-card .rc-label { font-size:.85rem; font-weight:600; }
+
+    /* ─── Urgência ─────────────────────────── */
+    .urgencia-row { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+    .urgencia-btn {
+      flex:1; min-width:110px; border:1px solid var(--border); border-radius:10px;
+      padding:12px 10px; background:var(--bg2); cursor:pointer; text-align:center;
+      font-family:'DM Sans',sans-serif; font-size:.85rem; font-weight:600;
+      color:var(--text-muted); transition:all .2s;
+    }
+    .urgencia-btn:hover { border-color:var(--text-muted); color:var(--text); }
+    .urgencia-btn.selecionado.red  { border-color:var(--red); background:rgba(232,39,42,.1); color:var(--red); }
+    .urgencia-btn.selecionado.orange { border-color:#d97706; background:rgba(217,119,6,.1); color:#d97706; }
+    .urgencia-btn.selecionado.blue { border-color:var(--azure); background:rgba(46,156,219,.1); color:var(--azure); }
+
+    /* ─── Resumo final ─────────────────────── */
+    .resumo-grid { display:grid; gap:12px; margin-top:24px; }
+    .resumo-bloco {
+      border:1px solid var(--border); border-radius:14px; padding:18px 20px;
+      background:var(--bg2);
+    }
+    .resumo-bloco h4 {
+      font-size:.72rem; text-transform:uppercase; letter-spacing:1.5px;
+      color:var(--text-dim); font-family:'Space Mono',monospace; margin-bottom:10px;
+    }
+    .resumo-bloco p { font-size:.9rem; color:var(--text-muted); line-height:1.6; }
+    .resumo-tag {
+      display:inline-block; font-size:.78rem; padding:3px 10px; border-radius:50px;
+      border:1px solid var(--red); color:var(--red); margin:3px 3px 0 0;
+    }
+
+    /* ─── Tela de sucesso ─────────────────── */
+    #painelSucesso { text-align:center; padding:40px 0; }
+    .sucesso-protocolo {
+      display:inline-block; font-family:'Space Mono',monospace; font-size:1.1rem;
+      color:var(--red); border:1px solid var(--red); border-radius:8px;
+      padding:8px 20px; margin:16px 0 24px; letter-spacing:2px;
+    }
+    #painelSucesso h2 { font-family:'Bebas Neue',sans-serif; font-size:2.4rem; margin:12px 0 8px; }
+    #painelSucesso p  { color:var(--text-muted); line-height:1.7; max-width:480px; margin:0 auto 24px; }
+
+    /* ─── Navegação de etapas ─────────────── */
+    .step-nav { display:flex; gap:12px; margin-top:36px; justify-content:space-between; align-items:center; }
+    .step-nav .info { font-size:.8rem; color:var(--text-dim); font-family:'Space Mono',monospace; }
+    .form-error-global { color:var(--red); font-size:.82rem; margin-top:10px; min-height:18px; }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <nav class="topbar__nav">
+        <a href="index.html" class="nav-btn">← Início</a>
+        <a href="ongs.html" class="nav-btn">ONGs</a>
+      </nav>
+      <a href="index.html" class="topbar__logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="19" stroke="var(--red)" stroke-width="2"/>
+          <path d="M12 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="15" cy="17" r="2" fill="var(--red)"/>
+          <circle cx="25" cy="17" r="2" fill="var(--red)"/>
+          <path d="M20 28v-4M17 27l3-3 3 3" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">PET<span class="logo-accent">GUARD</span></span>
+      </a>
+      <div class="topbar__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+          <span class="theme-icon sun">☀</span>
+          <span class="theme-icon moon">☾</span>
+        </button>
+        <span class="nav-btn nav-btn--profile" id="topbarUser" style="cursor:default;"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ FORMULÁRIO ══ -->
+  <main class="den-page" id="denPage">
+
+    <!-- Stepper -->
+    <div class="stepper" id="stepper">
+      <div class="step-item active" id="si0"><div class="step-circle">01</div><div class="step-label">Tipo</div></div>
+      <div class="step-connector" id="sc0"></div>
+      <div class="step-item" id="si1"><div class="step-circle">02</div><div class="step-label">Animal</div></div>
+      <div class="step-connector" id="sc1"></div>
+      <div class="step-item" id="si2"><div class="step-circle">03</div><div class="step-label">Local</div></div>
+      <div class="step-connector" id="sc2"></div>
+      <div class="step-item" id="si3"><div class="step-circle">04</div><div class="step-label">Detalhes</div></div>
+      <div class="step-connector" id="sc3"></div>
+      <div class="step-item" id="si4"><div class="step-circle">05</div><div class="step-label">Revisar</div></div>
+    </div>
+
+    <!-- ─── ETAPA 1: Tipo de abuso ─────────────────────────── -->
+    <div class="step-panel active" id="etapa1">
+      <div class="step-heading">
+        <h2>O que está acontecendo?</h2>
+        <p>Selecione <strong>todos os tipos</strong> de maus-tratos que você observou. Pode ser mais de um.</p>
+      </div>
+      <div class="opcoes-grid" id="gridTipos">
+        <div class="opcao-card" data-tipo="Agressão física" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🩸</div>
+          <div class="opcao-titulo">Agressão física</div>
+          <div class="opcao-desc">Golpes, chutes, pauladas, ferimentos com objetos</div>
+        </div>
+        <div class="opcao-card" data-tipo="Privação de alimento" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🍽️</div>
+          <div class="opcao-titulo">Privação de alimento</div>
+          <div class="opcao-desc">Fome, sede, desnutrição grave, emagrecimento</div>
+        </div>
+        <div class="opcao-card" data-tipo="Exposição a condições extremas" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🌡️</div>
+          <div class="opcao-titulo">Exposição extrema</div>
+          <div class="opcao-desc">Calor/frio sem abrigo, animais ao relento</div>
+        </div>
+        <div class="opcao-card" data-tipo="Confinamento cruel" onclick="toggleTipo(this)">
+          <div class="opcao-icon">⛓️</div>
+          <div class="opcao-titulo">Confinamento cruel</div>
+          <div class="opcao-desc">Acorrentado, espaço mínimo, sem mobilidade</div>
+        </div>
+        <div class="opcao-card" data-tipo="Falta de cuidado veterinário" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🏥</div>
+          <div class="opcao-titulo">Sem cuidado veterinário</div>
+          <div class="opcao-desc">Doenças sem tratamento, feridas infeccionadas</div>
+        </div>
+        <div class="opcao-card" data-tipo="Transporte inadequado" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🚗</div>
+          <div class="opcao-titulo">Transporte inadequado</div>
+          <div class="opcao-desc">Porta-malas, caçamba, amarrado em veículo</div>
+        </div>
+        <div class="opcao-card" data-tipo="Exploração/entretenimento" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🎪</div>
+          <div class="opcao-titulo">Exploração</div>
+          <div class="opcao-desc">Rinha, circo, vídeos de crueldade, shows</div>
+        </div>
+        <div class="opcao-card" data-tipo="Envenenamento" onclick="toggleTipo(this)">
+          <div class="opcao-icon">💊</div>
+          <div class="opcao-titulo">Envenenamento</div>
+          <div class="opcao-desc">Iscas envenenadas, uso de agrotóxico</div>
+        </div>
+        <div class="opcao-card" data-tipo="Abandono" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🗑️</div>
+          <div class="opcao-titulo">Abandono</div>
+          <div class="opcao-desc">Animal largado, sem tutor, sozinho há dias</div>
+        </div>
+        <div class="opcao-card" data-tipo="Acúmulo de animais" onclick="toggleTipo(this)">
+          <div class="opcao-icon">📦</div>
+          <div class="opcao-titulo">Acúmulo (hoarding)</div>
+          <div class="opcao-desc">Muitos animais em condições péssimas</div>
+        </div>
+        <div class="opcao-card" data-tipo="Experimentos ilegais" onclick="toggleTipo(this)">
+          <div class="opcao-icon">🔬</div>
+          <div class="opcao-titulo">Experimentos ilegais</div>
+          <div class="opcao-desc">Testes não autorizados, laboratórios clandestinos</div>
+        </div>
+        <div class="opcao-card" data-tipo="Outro tipo de crueldade" onclick="toggleTipo(this)">
+          <div class="opcao-icon">❗</div>
+          <div class="opcao-titulo">Outro</div>
+          <div class="opcao-desc">Outro tipo de crueldade ou abuso não listado</div>
+        </div>
+      </div>
+      <p class="form-error-global" id="erroEtapa1"></p>
+      <div class="step-nav">
+        <span class="info">Etapa 1 de 5</span>
+        <button class="btn-primary" onclick="irEtapa(2)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ─── ETAPA 2: O animal ──────────────────────────────── -->
+    <div class="step-panel" id="etapa2">
+      <div class="step-heading">
+        <h2>Qual é o animal?</h2>
+        <p>Nos conte sobre a espécie, quantidade e a condição em que se encontra.</p>
+      </div>
+
+      <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);font-family:'Space Mono',monospace;margin-top:28px;">Espécie</h3>
+      <div class="cond-grid" id="gridEspecies">
+        <label class="check-item"><input type="checkbox" name="especie" value="Cão" /><div class="check-box"></div><span class="check-label">🐕 Cão</span></label>
+        <label class="check-item"><input type="checkbox" name="especie" value="Gato" /><div class="check-box"></div><span class="check-label">🐈 Gato</span></label>
+        <label class="check-item"><input type="checkbox" name="especie" value="Ave" /><div class="check-box"></div><span class="check-label">🦜 Ave</span></label>
+        <label class="check-item"><input type="checkbox" name="especie" value="Equino (cavalo/burro)" /><div class="check-box"></div><span class="check-label">🐎 Equino</span></label>
+        <label class="check-item"><input type="checkbox" name="especie" value="Bovino/suíno" /><div class="check-box"></div><span class="check-label">🐄 Bovino / Suíno</span></label>
+        <label class="check-item"><input type="checkbox" name="especie" value="Animal silvestre/exótico" /><div class="check-box"></div><span class="check-label">🦎 Silvestre / Exótico</span></label>
+        <label class="check-item"><input type="checkbox" name="especie" value="Outro animal" /><div class="check-box"></div><span class="check-label">❓ Outro</span></label>
+      </div>
+
+      <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);font-family:'Space Mono',monospace;margin-top:28px;">Quantidade aproximada</h3>
+      <div class="check-group" style="flex-direction:row;flex-wrap:wrap;gap:10px;">
+        <label class="check-item"><input type="radio" name="qtd" value="1 animal" /><div class="check-box check-radio"></div><span class="check-label">1 animal</span></label>
+        <label class="check-item"><input type="radio" name="qtd" value="2 a 5 animais" /><div class="check-box check-radio"></div><span class="check-label">2 a 5</span></label>
+        <label class="check-item"><input type="radio" name="qtd" value="6 a 20 animais" /><div class="check-box check-radio"></div><span class="check-label">6 a 20</span></label>
+        <label class="check-item"><input type="radio" name="qtd" value="Mais de 20 animais" /><div class="check-box check-radio"></div><span class="check-label">Mais de 20</span></label>
+      </div>
+
+      <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);font-family:'Space Mono',monospace;margin-top:28px;">Condição aparente</h3>
+      <div class="cond-grid">
+        <label class="check-item"><input type="checkbox" name="cond" value="Ferido / sangrando" /><div class="check-box"></div><span class="check-label">🩸 Ferido / sangrando</span></label>
+        <label class="check-item"><input type="checkbox" name="cond" value="Desnutrido / muito magro" /><div class="check-box"></div><span class="check-label">💀 Desnutrido / muito magro</span></label>
+        <label class="check-item"><input type="checkbox" name="cond" value="Doente / vômito / diarreia" /><div class="check-box"></div><span class="check-label">🤢 Doente</span></label>
+        <label class="check-item"><input type="checkbox" name="cond" value="Com medo / tremendo" /><div class="check-box"></div><span class="check-label">😨 Com medo / tremendo</span></label>
+        <label class="check-item"><input type="checkbox" name="cond" value="Imóvel / inconsciente" /><div class="check-box"></div><span class="check-label">🚨 Imóvel / inconsciente</span></label>
+        <label class="check-item"><input type="checkbox" name="cond" value="Morto" /><div class="check-box"></div><span class="check-label">💔 Morto</span></label>
+        <label class="check-item"><input type="checkbox" name="cond" value="Aparentemente vivo mas em risco" /><div class="check-box"></div><span class="check-label">⚠️ Vivo mas em risco</span></label>
+        <label class="check-item"><input type="checkbox" name="cond" value="Não consigo ver bem a condição" /><div class="check-box"></div><span class="check-label">👁️ Difícil avaliar</span></label>
+      </div>
+
+      <p class="form-error-global" id="erroEtapa2"></p>
+      <div class="step-nav">
+        <button class="btn-ghost" onclick="irEtapa(1)" style="border:1px solid var(--border);border-radius:50px;padding:12px 24px;">← Voltar</button>
+        <span class="info">Etapa 2 de 5</span>
+        <button class="btn-primary" onclick="irEtapa(3)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ─── ETAPA 3: Local ────────────────────────────────── -->
+    <div class="step-panel" id="etapa3">
+      <div class="step-heading">
+        <h2>Onde está acontecendo?</h2>
+        <p>Quanto mais preciso o local, mais rápido as autoridades conseguem agir.</p>
+      </div>
+
+      <div class="campos-grid">
+        <div class="den-field">
+          <label>Estado *</label>
+          <select id="campo-estado">
+            <option value="">Selecione o estado...</option>
+            <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+            <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+            <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+            <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+            <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+            <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+            <option>SP</option><option>SE</option><option>TO</option>
+          </select>
+        </div>
+        <div class="den-field">
+          <label>Cidade *</label>
+          <input type="text" id="campo-cidade" placeholder="Ex: São Paulo" />
+        </div>
+        <div class="den-field">
+          <label>Bairro</label>
+          <input type="text" id="campo-bairro" placeholder="Ex: Vila Madalena" />
+        </div>
+        <div class="den-field">
+          <label>CEP</label>
+          <input type="text" id="campo-cep" placeholder="00000-000" maxlength="9" />
+        </div>
+        <div class="den-field full">
+          <label>Endereço / Ponto de referência *</label>
+          <input type="text" id="campo-endereco" placeholder="Ex: Rua das Flores, 123 — próximo ao mercado Xpto" />
+        </div>
+      </div>
+
+      <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);font-family:'Space Mono',monospace;margin-top:28px;">Tipo de local</h3>
+      <div class="radio-grid" id="gridLocal">
+        <div class="radio-card" data-local="Residência particular" onclick="selecionarLocal(this)">
+          <div class="rc-icon">🏠</div><div class="rc-label">Residência</div>
+        </div>
+        <div class="radio-card" data-local="Rua / espaço público" onclick="selecionarLocal(this)">
+          <div class="rc-icon">🛣️</div><div class="rc-label">Rua / público</div>
+        </div>
+        <div class="radio-card" data-local="Estabelecimento comercial" onclick="selecionarLocal(this)">
+          <div class="rc-icon">🏪</div><div class="rc-label">Comércio</div>
+        </div>
+        <div class="radio-card" data-local="Área rural / fazenda" onclick="selecionarLocal(this)">
+          <div class="rc-icon">🌾</div><div class="rc-label">Área rural</div>
+        </div>
+        <div class="radio-card" data-local="Veículo" onclick="selecionarLocal(this)">
+          <div class="rc-icon">🚛</div><div class="rc-label">Veículo</div>
+        </div>
+        <div class="radio-card" data-local="Outro local" onclick="selecionarLocal(this)">
+          <div class="rc-icon">📍</div><div class="rc-label">Outro</div>
+        </div>
+      </div>
+
+      <p class="form-error-global" id="erroEtapa3"></p>
+      <div class="step-nav">
+        <button class="btn-ghost" onclick="irEtapa(2)" style="border:1px solid var(--border);border-radius:50px;padding:12px 24px;">← Voltar</button>
+        <span class="info">Etapa 3 de 5</span>
+        <button class="btn-primary" onclick="irEtapa(4)">Próximo →</button>
+      </div>
+    </div>
+
+    <!-- ─── ETAPA 4: Detalhes ────────────────────────────── -->
+    <div class="step-panel" id="etapa4">
+      <div class="step-heading">
+        <h2>O que aconteceu?</h2>
+        <p>Descreva os fatos com o máximo de detalhes que puder. Sua identidade permanece protegida.</p>
+      </div>
+
+      <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);font-family:'Space Mono',monospace;margin-top:28px;">Quando aconteceu?</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+        <div class="den-field">
+          <label>Data aproximada</label>
+          <input type="date" id="campo-data" />
+        </div>
+        <div class="den-field">
+          <label>Hora aproximada</label>
+          <input type="time" id="campo-hora" />
+        </div>
+      </div>
+
+      <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);font-family:'Space Mono',monospace;margin-top:28px;">Situação atual</h3>
+      <div class="urgencia-row">
+        <button class="urgencia-btn red" data-urg="Está acontecendo AGORA — emergência" onclick="selecionarUrgencia(this,'red')">🚨 Agora</button>
+        <button class="urgencia-btn orange" data-urg="Aconteceu recentemente — ainda pode estar em risco" onclick="selecionarUrgencia(this,'orange')">⚠️ Recente</button>
+        <button class="urgencia-btn blue" data-urg="Acontecimento passado — mas deve ser investigado" onclick="selecionarUrgencia(this,'blue')">📋 Passado</button>
+        <button class="urgencia-btn blue" data-urg="Situação recorrente e contínua" onclick="selecionarUrgencia(this,'blue')">🔁 Recorrente</button>
+      </div>
+
+      <div class="campos-grid" style="margin-top:20px;">
+        <div class="den-field full">
+          <label>Descrição dos fatos *</label>
+          <textarea id="campo-descricao" rows="5" placeholder="Descreva tudo que você viu: como o animal está, o que o agressor fez, há quanto tempo isso acontece, etc. Quanto mais detalhes, melhor..."></textarea>
+        </div>
+        <div class="den-field full">
+          <label>Informações sobre o suspeito <span style="font-weight:400;text-transform:none;">(opcional)</span></label>
+          <input type="text" id="campo-suspeito" placeholder="Ex: homem alto, camisa azul — ou placa do veículo — ou nome se souber" />
+        </div>
+        <div class="den-field full">
+          <label>Já foi denunciado antes? <span style="font-weight:400;text-transform:none;">(opcional)</span></label>
+          <select id="campo-anterior">
+            <option value="">Não sei / prefiro não informar</option>
+            <option value="Nunca foi denunciado antes">Não, esta é a primeira denúncia</option>
+            <option value="Já foi denunciado e continua acontecendo">Sim, já denunciei mas continua</option>
+            <option value="Já foi denunciado por outra pessoa">Outra pessoa já denunciou</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="form-error-global" id="erroEtapa4"></p>
+      <div class="step-nav">
+        <button class="btn-ghost" onclick="irEtapa(3)" style="border:1px solid var(--border);border-radius:50px;padding:12px 24px;">← Voltar</button>
+        <span class="info">Etapa 4 de 5</span>
+        <button class="btn-primary" onclick="irEtapa(5)">Revisar →</button>
+      </div>
+    </div>
+
+    <!-- ─── ETAPA 5: Revisão ──────────────────────────────── -->
+    <div class="step-panel" id="etapa5">
+      <div class="step-heading">
+        <h2>Revise sua denúncia</h2>
+        <p>Confirme as informações antes de enviar. Após o envio, você receberá um número de protocolo.</p>
+      </div>
+
+      <div class="resumo-grid" id="resumoGrid"></div>
+
+      <div style="margin-top:20px;padding:16px 20px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);font-size:.85rem;color:var(--text-muted);line-height:1.7;">
+        🔒 <strong>Sua identidade é mantida em sigilo absoluto.</strong> Nenhum dado pessoal seu é compartilhado com o denunciado. Esta denúncia será registrada e encaminhada às autoridades competentes da sua região.
+      </div>
+
+      <p class="form-error-global" id="erroEtapa5"></p>
+      <div class="step-nav">
+        <button class="btn-ghost" onclick="irEtapa(4)" style="border:1px solid var(--border);border-radius:50px;padding:12px 24px;">← Voltar</button>
+        <span class="info">Etapa 5 de 5</span>
+        <button class="btn-primary" onclick="enviarDenuncia()" style="background:var(--red);padding:14px 32px;">Enviar denúncia 🐾</button>
+      </div>
+    </div>
+
+    <!-- ─── SUCESSO ──────────────────────────────────────── -->
+    <div class="step-panel" id="painelSucesso">
+      <div style="font-size:3.5rem;margin-bottom:16px;">🐾</div>
+      <h2>Denúncia enviada!</h2>
+      <p>Obrigado por agir. Cada denúncia faz diferença. Seu protocolo de acompanhamento é:</p>
+      <div class="sucesso-protocolo" id="numProtocolo">—</div>
+      <p>Guarde este número. Você pode acompanhar o status das suas denúncias na seção <strong>Conta → Denúncias</strong> a qualquer momento.</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+        <a href="index.html" class="btn-primary" style="text-decoration:none;">Voltar ao início</a>
+        <button class="btn-outline" onclick="novaDenuncia()">Fazer outra denúncia</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    /* ── Guard: redireciona se não estiver logado ── */
+    document.addEventListener('DOMContentLoaded', function () {
+      var user = PG.getAtual();
+      if (!user) {
+        localStorage.setItem('pg_redirect', 'denuncia.html');
+        window.location.href = 'login.html';
+        return;
+      }
+      /* Mostra nome do usuário na topbar */
+      var el = document.getElementById('topbarUser');
+      if (el) el.textContent = user.nome.split(' ')[0];
+
+      /* Pré-preenche data de hoje */
+      var hoje = new Date();
+      var iso  = hoje.toISOString().split('T')[0];
+      document.getElementById('campo-data').value = iso;
+
+      /* Theme toggle */
+      var btn = document.getElementById('themeToggle');
+      if (btn) btn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('pg_theme', next); } catch(e) {}
+      });
+
+      /* Scroll topbar */
+      window.addEventListener('scroll', function () {
+        var tb = document.getElementById('topbar');
+        if (tb) tb.style.top = window.scrollY > 60 ? '8px' : '16px';
+      });
+    });
+
+    /* ── Estado do formulário ── */
+    var etapaAtual  = 1;
+    var tiposSel    = [];
+    var localSel    = '';
+    var urgenciaSel = '';
+
+    /* ── Helpers de seleção ────────────────────── */
+    function toggleTipo(card) {
+      card.classList.toggle('selecionado');
+      var tipo = card.getAttribute('data-tipo');
+      var idx  = tiposSel.indexOf(tipo);
+      if (idx === -1) tiposSel.push(tipo);
+      else tiposSel.splice(idx, 1);
+    }
+
+    function selecionarLocal(card) {
+      document.querySelectorAll('#gridLocal .radio-card').forEach(function(c){ c.classList.remove('selecionado'); });
+      card.classList.add('selecionado');
+      localSel = card.getAttribute('data-local');
+    }
+
+    function selecionarUrgencia(btn, cor) {
+      document.querySelectorAll('.urgencia-btn').forEach(function(b){ b.classList.remove('selecionado','red','orange','blue'); });
+      btn.classList.add('selecionado', cor);
+      urgenciaSel = btn.getAttribute('data-urg');
+    }
+
+    /* ── Navegação entre etapas ───────────────── */
+    function irEtapa(destino) {
+      if (destino > etapaAtual && !validarEtapa(etapaAtual)) return;
+
+      /* Stepper visual */
+      for (var i = 1; i <= 5; i++) {
+        var si = document.getElementById('si'+(i-1));
+        var sc = document.getElementById('sc'+(i-1));
+        if (si) {
+          si.classList.toggle('done',   i < destino);
+          si.classList.toggle('active', i === destino);
+          si.classList.remove(i < destino ? 'active' : 'done');
+        }
+        if (sc) sc.classList.toggle('done', i < destino);
+      }
+
+      /* Mostrar painel correto */
+      document.querySelectorAll('.step-panel').forEach(function(p){ p.classList.remove('active'); });
+      var alvo = document.getElementById('etapa' + destino) || document.getElementById('painelSucesso');
+      if (alvo) { alvo.classList.add('active'); alvo.scrollIntoView({behavior:'smooth',block:'start'}); }
+
+      if (destino === 5) construirResumo();
+      etapaAtual = destino;
+    }
+
+    /* ── Validações por etapa ─────────────────── */
+    function validarEtapa(n) {
+      var erro = document.getElementById('erroEtapa' + n);
+      if (!erro) return true;
+      erro.textContent = '';
+
+      if (n === 1) {
+        if (tiposSel.length === 0) { erro.textContent = 'Selecione ao menos um tipo de maus-tratos.'; return false; }
+      }
+      if (n === 2) {
+        var esp = document.querySelectorAll('input[name="especie"]:checked');
+        var qtd = document.querySelectorAll('input[name="qtd"]:checked');
+        if (esp.length === 0) { erro.textContent = 'Selecione ao menos uma espécie de animal.'; return false; }
+        if (qtd.length === 0) { erro.textContent = 'Selecione a quantidade aproximada de animais.'; return false; }
+      }
+      if (n === 3) {
+        if (!document.getElementById('campo-estado').value) { erro.textContent = 'Selecione o estado.'; return false; }
+        if (!document.getElementById('campo-cidade').value.trim()) { erro.textContent = 'Informe a cidade.'; return false; }
+        if (!document.getElementById('campo-endereco').value.trim()) { erro.textContent = 'Informe o endereço ou ponto de referência.'; return false; }
+        if (!localSel) { erro.textContent = 'Selecione o tipo de local.'; return false; }
+      }
+      if (n === 4) {
+        var desc = document.getElementById('campo-descricao').value.trim();
+        if (desc.length < 20) { erro.textContent = 'A descrição precisa ter ao menos 20 caracteres.'; return false; }
+        if (!urgenciaSel) { erro.textContent = 'Informe a situação atual (agora, recente, etc.).'; return false; }
+      }
+      return true;
+    }
+
+    /* ── Monta o resumo da etapa 5 ─────────────── */
+    function construirResumo() {
+      var especies = Array.from(document.querySelectorAll('input[name="especie"]:checked')).map(function(i){ return i.value; });
+      var qtd      = (document.querySelector('input[name="qtd"]:checked') || {value:'—'}).value;
+      var conds    = Array.from(document.querySelectorAll('input[name="cond"]:checked')).map(function(i){ return i.value; });
+
+      var r = document.getElementById('resumoGrid');
+      r.innerHTML = [
+        { titulo:'Tipo de maus-tratos', corpo: tiposSel.map(function(t){ return '<span class="resumo-tag">'+t+'</span>'; }).join('') },
+        { titulo:'Animal', corpo: '<p>'+especies.join(', ')+'</p><p>Quantidade: '+qtd+'</p>'+(conds.length?'<p>Condição: '+conds.join('; ')+'</p>':'') },
+        { titulo:'Local', corpo: '<p>'+[document.getElementById('campo-endereco').value, document.getElementById('campo-bairro').value, document.getElementById('campo-cidade').value, document.getElementById('campo-estado').value].filter(Boolean).join(', ')+'</p><p>'+localSel+'</p>' },
+        { titulo:'Situação', corpo: '<p>'+urgenciaSel+'</p>' },
+        { titulo:'Descrição', corpo: '<p>'+document.getElementById('campo-descricao').value+'</p>' },
+      ].map(function(b){
+        return '<div class="resumo-bloco"><h4>'+b.titulo+'</h4>'+b.corpo+'</div>';
+      }).join('');
+    }
+
+    /* ── Enviar denúncia ─────────────────────── */
+    function enviarDenuncia() {
+      if (!validarEtapa(5)) return;
+
+      var especies = Array.from(document.querySelectorAll('input[name="especie"]:checked')).map(function(i){ return i.value; });
+      var qtd      = (document.querySelector('input[name="qtd"]:checked') || {value:'—'}).value;
+      var conds    = Array.from(document.querySelectorAll('input[name="cond"]:checked')).map(function(i){ return i.value; });
+
+      var denuncia = {
+        tipos:      tiposSel,
+        especies:   especies,
+        quantidade: qtd,
+        condicoes:  conds,
+        estado:     document.getElementById('campo-estado').value,
+        cidade:     document.getElementById('campo-cidade').value.trim(),
+        bairro:     document.getElementById('campo-bairro').value.trim(),
+        endereco:   document.getElementById('campo-endereco').value.trim(),
+        tipoLocal:  localSel,
+        dataOcorr:  document.getElementById('campo-data').value,
+        horaOcorr:  document.getElementById('campo-hora').value,
+        urgencia:   urgenciaSel,
+        descricao:  document.getElementById('campo-descricao').value.trim(),
+        suspeito:   document.getElementById('campo-suspeito').value.trim(),
+        anterior:   document.getElementById('campo-anterior').value,
+      };
+
+      var protocolo = PG.salvarDenuncia(denuncia);
+      if (!protocolo) {
+        document.getElementById('erroEtapa5').textContent = 'Erro ao salvar. Certifique-se de estar logado.';
+        return;
+      }
+
+      /* Esconde stepper e mostra sucesso */
+      document.getElementById('stepper').style.display = 'none';
+      document.querySelectorAll('.step-panel').forEach(function(p){ p.classList.remove('active'); });
+      document.getElementById('painelSucesso').classList.add('active');
+      document.getElementById('numProtocolo').textContent = protocolo;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ── Nova denúncia ───────────────────────── */
+    function novaDenuncia() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

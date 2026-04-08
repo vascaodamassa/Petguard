@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetGuard — Entrar</title>
+  <script>
+    (function(){
+      var t='dark';try{t=localStorage.getItem('pg_theme')||'dark';}catch(e){}
+      document.documentElement.setAttribute('data-theme',t);
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 20px 60px;
+    }
+    .login-wrap { width: min(460px, 100%); }
+    .login-brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .login-brand .logo-text { font-size: 2rem; }
+    .login-brand p { font-size: .875rem; color: var(--text-muted); margin-top: 6px; }
+
+    .login-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 40px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.22);
+    }
+
+    .login-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg3);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .login-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .login-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+    .form-panel h2 { font-size: 1.35rem; margin-bottom: 4px; }
+    .form-sub { font-size: .875rem; color: var(--text-muted); margin-bottom: 22px; }
+
+    .sucesso-box {
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+    .sucesso-box .big-icon { font-size: 3rem; margin-bottom: 14px; display: block; }
+    .sucesso-box h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    .sucesso-box p { color: var(--text-muted); margin-bottom: 24px; font-size: .9rem; line-height: 1.6; }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      font-size: .875rem;
+      color: var(--text-muted);
+      transition: color .2s;
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--text); }
+
+    .btn-primary.full { width:100%; border-radius:12px; margin-top:6px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <nav class="topbar__nav">
+        <a href="ongs.html" class="nav-btn">ONGs</a>
+        <a href="index.html#contato" class="nav-btn">Contato</a>
+      </nav>
+      <a href="index.html" class="topbar__logo">
+        <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="19" stroke="var(--red)" stroke-width="2"/>
+          <path d="M12 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="var(--red)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="15" cy="17" r="2" fill="var(--red)"/>
+          <circle cx="25" cy="17" r="2" fill="var(--red)"/>
+          <path d="M20 28v-4M17 27l3-3 3 3" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">PET<span class="logo-accent">GUARD</span></span>
+      </a>
+      <div class="topbar__actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+          <span class="theme-icon sun">☀</span>
+          <span class="theme-icon moon">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-page">
+    <div class="login-wrap">
+
+      <div class="login-brand">
+        <span class="logo-text">PET<span class="logo-accent">GUARD</span></span>
+        <p>Faça login ou cadastre-se para denunciar maus-tratos.</p>
+      </div>
+
+      <div class="login-box" id="loginBox">
+
+        <div class="login-tabs">
+          <button class="login-tab active" id="tabEntrar" onclick="trocarAba('entrar')">Entrar</button>
+          <button class="login-tab" id="tabCadastrar" onclick="trocarAba('cadastrar')">Cadastrar</button>
+        </div>
+
+        <!-- Painel: Entrar -->
+        <div class="form-panel active" id="painelEntrar">
+          <h2>Bem-vindo de volta</h2>
+          <p class="form-sub">Faça login para acessar sua conta</p>
+
+          <div class="field">
+            <label>E-mail</label>
+            <input type="email" id="loginEmail" placeholder="seu@email.com" />
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input type="password" id="loginSenha" placeholder="Mínimo 6 caracteres" />
+            <button class="toggle-pw" type="button" onclick="togglePw('loginSenha', this)">👁</button>
+          </div>
+          <p class="form-error" id="erroLogin"></p>
+          <button class="btn-primary full" onclick="fazerLogin()">Entrar</button>
+        </div>
+
+        <!-- Painel: Cadastrar -->
+        <div class="form-panel" id="painelCadastrar">
+          <h2>Crie sua conta</h2>
+          <p class="form-sub">Grátis, rápido e seguro</p>
+
+          <div class="field">
+            <label>Nome completo</label>
+            <input type="text" id="regNome" placeholder="João Silva" />
+          </div>
+          <div class="field">
+            <label>E-mail</label>
+            <input type="email" id="regEmail" placeholder="seu@email.com" />
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input type="password" id="regSenha" placeholder="Mínimo 6 caracteres" />
+            <button class="toggle-pw" type="button" onclick="togglePw('regSenha', this)">👁</button>
+          </div>
+          <div class="field">
+            <label>Confirmar senha</label>
+            <input type="password" id="regConfirm" placeholder="Repita a senha" />
+          </div>
+          <p class="form-error" id="erroCadastro"></p>
+          <button class="btn-primary full" onclick="fazerCadastro()">Criar conta</button>
+        </div>
+
+        <!-- Painel: Sucesso (oculto até login/cadastro) -->
+        <div class="form-panel" id="painelSucesso">
+          <div class="sucesso-box">
+            <span class="big-icon">🐾</span>
+            <h2 id="nomeBoasVindas">Olá!</h2>
+            <p>Sua conta está pronta. Agora você pode fazer denúncias e ajudar a proteger os animais.</p>
+            <a href="index.html" class="btn-primary" style="display:inline-block;text-decoration:none;">Ir para o início</a>
+          </div>
+        </div>
+
+      </div><!-- /login-box -->
+
+      <a href="index.html" class="back-link">← Voltar para o início</a>
+    </div>
+  </main>
+
+  <script>
+    /* ── Tema ── */
+    document.addEventListener('DOMContentLoaded', function () {
+      var btn = document.getElementById('themeToggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('pg_theme', next); } catch(e) {}
+        });
+      }
+
+      /* Se já está logado, vai direto para sucesso */
+      var user = getUsuarioAtual();
+      if (user) mostrarSucesso(user.nome);
+
+      /* Pega parâmetro ?aba=cadastrar da URL */
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('aba') === 'cadastrar') trocarAba('cadastrar');
+    });
+
+    window.addEventListener('scroll', function () {
+      var tb = document.getElementById('topbar');
+      if (tb) tb.style.top = window.scrollY > 60 ? '8px' : '16px';
+    });
+
+    /* ── Helpers de storage ── */
+    function getUsuarios() {
+      try { return JSON.parse(localStorage.getItem('pg_usuarios') || '{}'); } catch(e) { return {}; }
+    }
+    function salvarUsuarios(u) {
+      try { localStorage.setItem('pg_usuarios', JSON.stringify(u)); } catch(e) {}
+    }
+    function getUsuarioAtual() {
+      try { return JSON.parse(localStorage.getItem('pg_atual') || 'null'); } catch(e) { return null; }
+    }
+    function setUsuarioAtual(u) {
+      try { localStorage.setItem('pg_atual', JSON.stringify(u)); } catch(e) {}
+    }
+
+    function isEmailValido(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim()); }
+
+    /* ── Trocar abas ── */
+    function trocarAba(aba) {
+      ['entrar','cadastrar'].forEach(function(id) {
+        document.getElementById('tab' + capitalizar(id)).classList.toggle('active', id === aba);
+        document.getElementById('painel'  + capitalizar(id)).classList.toggle('active', id === aba);
+      });
+      document.getElementById('erroLogin').textContent = '';
+      document.getElementById('erroCadastro').textContent = '';
+    }
+    function capitalizar(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    /* ── Login ── */
+    function fazerLogin() {
+      var email = document.getElementById('loginEmail').value.trim();
+      var senha = document.getElementById('loginSenha').value;
+      var erro  = document.getElementById('erroLogin');
+
+      if (!email || !senha)        { erro.textContent = 'Preencha todos os campos.'; return; }
+      if (!isEmailValido(email))   { erro.textContent = 'E-mail inválido.'; return; }
+      if (senha.length < 6)        { erro.textContent = 'Senha deve ter ao menos 6 caracteres.'; return; }
+
+      var users = getUsuarios();
+      var key   = email.toLowerCase();
+      if (!users[key])                         { erro.textContent = 'Conta não encontrada. Cadastre-se primeiro.'; return; }
+      if (users[key].senha !== btoa(senha))    { erro.textContent = 'Senha incorreta.'; return; }
+
+      setUsuarioAtual({ nome: users[key].nome, email: key });
+      var redir = localStorage.getItem('pg_redirect') || 'index.html';
+      localStorage.removeItem('pg_redirect');
+      window.location.href = redir;
+    }
+
+    /* ── Cadastro ── */
+    function fazerCadastro() {
+      var nome    = document.getElementById('regNome').value.trim();
+      var email   = document.getElementById('regEmail').value.trim();
+      var senha   = document.getElementById('regSenha').value;
+      var confirm = document.getElementById('regConfirm').value;
+      var erro    = document.getElementById('erroCadastro');
+
+      if (!nome || !email || !senha || !confirm) { erro.textContent = 'Preencha todos os campos.'; return; }
+      if (!isEmailValido(email))   { erro.textContent = 'E-mail inválido.'; return; }
+      if (senha.length < 6)        { erro.textContent = 'Senha deve ter ao menos 6 caracteres.'; return; }
+      if (senha !== confirm)       { erro.textContent = 'As senhas não coincidem.'; return; }
+
+      var users = getUsuarios();
+      var key   = email.toLowerCase();
+      if (users[key])              { erro.textContent = 'Este e-mail já está cadastrado.'; return; }
+
+      users[key] = { nome: nome, email: key, senha: btoa(senha), denuncias: [] };
+      salvarUsuarios(users);
+      setUsuarioAtual({ nome: nome, email: key });
+      var redir = localStorage.getItem('pg_redirect') || 'index.html';
+      localStorage.removeItem('pg_redirect');
+      window.location.href = redir;
+    }
+
+    /* ── Mostrar sucesso ── */
+    function mostrarSucesso(nome) {
+      var primeiro = nome.split(' ')[0];
+      document.getElementById('nomeBoasVindas').textContent = 'Bem-vindo, ' + primeiro + '!';
+      ['painelEntrar','painelCadastrar','painelSucesso'].forEach(function(id) {
+        document.getElementById(id).classList.remove('active');
+      });
+      document.getElementById('painelSucesso').classList.add('active');
+      document.querySelector('.login-tabs').style.display = 'none';
+    }
+
+    /* ── Toggle senha ── */
+    function togglePw(id, btn) {
+      var input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.textContent = input.type === 'password' ? '👁' : '🙈';
+    }
+  </script>
+</body>
+</html>
